@@ -1,17 +1,19 @@
-import { desc, eq } from "drizzle-orm";
+import { desc } from "drizzle-orm";
 import { db } from "@/db";
 import { media } from "@/db/schema";
+import { requireAdmin } from "@/lib/auth/guards";
 import { PublicGalleryClient } from "@/components/media/public-gallery-client";
 
 export const dynamic = "force-dynamic";
 
 export default async function GaleriaPage() {
+  await requireAdmin({ redirectOnFail: true });
+
   const items = await db
     .select()
     .from(media)
-    .where(eq(media.visibility, "public"))
     .orderBy(desc(media.createdAt))
-    .limit(60);
+    .limit(120);
 
   return (
     <div className="space-y-6">

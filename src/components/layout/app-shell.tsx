@@ -138,7 +138,7 @@ export function AppShell({
       {/* Desktop Sidebar */}
       <aside
         className={cn(
-          "hidden shrink-0 flex-col border-r border-[var(--border-default)] bg-[var(--bg-secondary)] transition-all duration-200 lg:flex",
+          "hidden shrink-0 flex-col border-r border-[var(--border-default)] bg-[var(--bg-secondary)] transition-all duration-200 lg:sticky lg:top-0 lg:flex lg:h-screen",
           collapsed ? "w-[72px]" : "w-64",
         )}
       >

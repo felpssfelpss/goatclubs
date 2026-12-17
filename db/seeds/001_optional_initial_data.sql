@@ -22,7 +22,7 @@ VALUES
   ('main', 'Publicações', '/publicacoes', 'FileText', 20, TRUE, FALSE, TRUE),
   ('main', 'Builds', '/builds', 'SlidersHorizontal', 30, TRUE, FALSE, TRUE),
   ('main', 'Maestrias', '/maestrias', 'Award', 40, TRUE, FALSE, TRUE),
-  ('main', 'Galeria de Imagens', '/galeria', 'Images', 50, TRUE, FALSE, TRUE),
+  ('main', 'Galeria de Imagens', '/galeria', 'Images', 50, TRUE, TRUE, TRUE),
   -- Itens da Fase 2 (ativos) e Fase 3 (desativados até implementação)
   ('main', 'Playstyles', '/playstyles', 'Sparkles', 60, TRUE, FALSE, TRUE),
   ('main', 'Táticas e Formações', '/taticas', 'LayoutGrid', 70, TRUE, FALSE, TRUE),
