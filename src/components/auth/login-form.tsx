@@ -52,8 +52,13 @@ export function LoginForm({
       toast.success("Login realizado com sucesso.");
       router.push(redirectTarget.startsWith("/") ? redirectTarget : "/");
       router.refresh();
-    } catch {
-      toast.error("Não foi possível autenticar. Tente novamente.");
+    } catch (error) {
+      console.error("[LoginForm]", error);
+      toast.error(
+        error instanceof Error && error.message
+          ? `Não foi possível autenticar: ${error.message}`
+          : "Não foi possível autenticar. Tente novamente.",
+      );
     } finally {
       setLoading(false);
     }

@@ -16,6 +16,11 @@ import {
   verifications,
 } from "@/db/schema";
 import { getCurrentSession, requireAdmin } from "@/lib/auth/guards";
+import {
+  resolveAuthBaseUrl,
+  resolveAuthSecret,
+  resolveTrustedOrigins,
+} from "@/lib/auth/config";
 import { getSiteSettings } from "@/modules/settings/queries";
 import {
   canDeleteComment,
@@ -38,11 +43,9 @@ function createRegistrationAuthInstance() {
         verification: verifications,
       },
     }),
-    secret: process.env.BETTER_AUTH_SECRET,
-    baseURL:
-      process.env.BETTER_AUTH_URL ||
-      process.env.NEXT_PUBLIC_APP_URL ||
-      "http://localhost:3000",
+    secret: resolveAuthSecret(),
+    baseURL: resolveAuthBaseUrl(),
+    trustedOrigins: resolveTrustedOrigins(),
     emailAndPassword: {
       enabled: true,
       disableSignUp: false,

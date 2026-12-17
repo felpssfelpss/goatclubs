@@ -9,7 +9,8 @@ let cachedDb: Database | null = null;
 function createDb(): Database {
   if (cachedDb) return cachedDb;
 
-  const url = process.env.DATABASE_URL;
+  const rawUrl = process.env.DATABASE_URL;
+  const url = rawUrl?.trim().replace(/^['"]+|['"]+$/g, "").trim();
   if (!url) {
     throw new Error(
       "DATABASE_URL não configurada. Verifique seu arquivo .env.local ou as variáveis da Vercel.",
