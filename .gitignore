@@ -1,0 +1,10 @@
+.neon
+node_modules/
+.next/
+.next-verify/
+out/
+coverage/
+*.tsbuildinfo
+.env
+.env.local
+.env.*.local
