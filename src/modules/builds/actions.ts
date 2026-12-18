@@ -18,9 +18,14 @@ import {
 import { requireAdmin } from "@/lib/auth/guards";
 import { slugify } from "@/lib/utils/slugify";
 import {
+  extractFirstImageMediaId,
   extractMediaRefsFromPost,
   extractPlainTextFromTipTap,
 } from "@/modules/posts/service";
+import {
+  formatHeightForSave,
+  formatWeightForSave,
+} from "@/lib/utils/build-format";
 import { saveBuildSchema, type SaveBuildInput } from "./schema";
 
 async function generateUniqueBuildSlug(
@@ -50,6 +55,7 @@ async function generateUniqueBuildSlug(
 
 function revalidateBuildPaths(slug?: string) {
   revalidatePath("/");
+  revalidatePath("/publicacoes");
   revalidatePath("/builds");
   if (slug) revalidatePath(`/builds/${slug}`);
   revalidatePath("/buscar");
@@ -84,6 +90,10 @@ export async function saveBuildAction(input: SaveBuildInput) {
       .join(" ");
 
     const contentText = `${extractPlainTextFromTipTap(data.contentJson)} ${extraSearchTerms}`.trim();
+    const resolvedCoverMediaId =
+      data.coverMediaId || extractFirstImageMediaId(data.contentJson);
+    const normalizedHeight = formatHeightForSave(data.height);
+    const normalizedWeight = formatWeightForSave(data.weight);
     const slug = await generateUniqueBuildSlug(
       data.slug?.trim() || data.title,
       data.postId,
@@ -110,7 +120,7 @@ export async function saveBuildAction(input: SaveBuildInput) {
           summary: data.summary || null,
           contentJson: data.contentJson,
           contentText,
-          coverMediaId: data.coverMediaId || null,
+          coverMediaId: resolvedCoverMediaId,
           categoryId: data.categoryId || null,
           gameVersionId: data.gameVersionId || null,
           status: data.status,
@@ -136,7 +146,7 @@ export async function saveBuildAction(input: SaveBuildInput) {
           summary: data.summary || null,
           contentJson: data.contentJson,
           contentText,
-          coverMediaId: data.coverMediaId || null,
+          coverMediaId: resolvedCoverMediaId,
           categoryId: data.categoryId || null,
           authorId: admin.profile.id,
           gameVersionId: data.gameVersionId || null,
@@ -160,8 +170,8 @@ export async function saveBuildAction(input: SaveBuildInput) {
         primaryPosition: data.primaryPosition || null,
         secondaryPositions: data.secondaryPositions,
         archetype: data.archetype || null,
-        height: data.height || null,
-        weight: data.weight || null,
+        height: normalizedHeight,
+        weight: normalizedWeight,
         preferredFoot: data.preferredFoot || null,
         level: data.level || null,
         playstyleSummary: data.playstyleSummary || null,
@@ -181,8 +191,8 @@ export async function saveBuildAction(input: SaveBuildInput) {
           primaryPosition: data.primaryPosition || null,
           secondaryPositions: data.secondaryPositions,
           archetype: data.archetype || null,
-          height: data.height || null,
-          weight: data.weight || null,
+          height: normalizedHeight,
+          weight: normalizedWeight,
           preferredFoot: data.preferredFoot || null,
           level: data.level || null,
           playstyleSummary: data.playstyleSummary || null,

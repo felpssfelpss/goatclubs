@@ -9,6 +9,7 @@ import {
   Clock,
   Eye,
   Image as ImageIcon,
+  Images,
   Save,
   Send,
   X,
@@ -103,6 +104,7 @@ export function PostEditorForm({
   const [lastSavedAt, setLastSavedAt] = React.useState<string | null>(null);
   const [previewOpen, setPreviewOpen] = React.useState(false);
   const [coverPickerOpen, setCoverPickerOpen] = React.useState(false);
+  const [multiImagesPickerOpen, setMultiImagesPickerOpen] = React.useState(false);
 
   // Alerta ao sair com alterações não salvas
   React.useEffect(() => {
@@ -334,6 +336,9 @@ export function PostEditorForm({
               <CardTitle className="text-sm">Imagem de Capa (opcional)</CardTitle>
             </CardHeader>
             <CardContent className="space-y-3">
+              <p className="text-[11px] text-[var(--text-secondary)]">
+                Se ficar vazia, a 1ª imagem adicionada na publicação será usada automaticamente como capa.
+              </p>
               {coverMediaId ? (
                 <div className="relative overflow-hidden rounded-lg border border-[var(--border-default)]">
                   {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -365,6 +370,16 @@ export function PostEditorForm({
               >
                 <ImageIcon className="h-3.5 w-3.5" />
                 {coverMediaId ? "Trocar capa" : "Escolher / Enviar capa"}
+              </Button>
+              <Button
+                type="button"
+                variant="secondary"
+                size="sm"
+                className="w-full"
+                onClick={() => setMultiImagesPickerOpen(true)}
+              >
+                <Images className="h-3.5 w-3.5 text-[var(--accent-primary)]" />
+                Adicionar várias imagens
               </Button>
             </CardContent>
           </Card>
@@ -634,6 +649,37 @@ export function PostEditorForm({
         onSelect={(item) => {
           setCoverMediaId(item.id);
           setDirty(true);
+        }}
+      />
+
+      <MediaPickerModal
+        open={multiImagesPickerOpen}
+        multiple
+        title="Selecionar uma ou mais imagens para a publicação"
+        onClose={() => setMultiImagesPickerOpen(false)}
+        onSelectMultiple={(selected) => {
+          const images = selected.map((item) => ({
+            mediaId: item.id,
+            src: `/api/media/${item.id}/file`,
+            alt: item.altText || item.displayName,
+            title: item.title || item.displayName,
+            caption: item.caption || "",
+            credit: item.creditSource || "",
+          }));
+          window.dispatchEvent(
+            new CustomEvent("clubs-lab:insert-images", {
+              detail: { images, asGallery: images.length > 1 },
+            }),
+          );
+          if (!coverMediaId && selected[0]) {
+            setCoverMediaId(selected[0].id);
+          }
+          setDirty(true);
+          toast.success(
+            images.length > 1
+              ? `${images.length} imagens adicionadas em galeria na publicação!`
+              : "Imagem adicionada na publicação!",
+          );
         }}
       />
     </div>

@@ -169,3 +169,10 @@ export function extractMediaRefsFromPost(input: {
 
   return refs;
 }
+
+export function extractFirstImageMediaId(
+  contentJson?: Record<string, unknown> | null,
+): string | null {
+  const refs = extractMediaRefsFromPost({ contentJson });
+  return refs[0]?.mediaId ?? null;
+}

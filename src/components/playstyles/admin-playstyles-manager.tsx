@@ -19,13 +19,13 @@ import {
 } from "@dnd-kit/sortable";
 import { CSS } from "@dnd-kit/utilities";
 import {
+  Building2,
   Copy,
   GripVertical,
   Image as ImageIcon,
   Pencil,
   Plus,
   Save,
-  Sparkles,
   Trash2,
   X,
 } from "lucide-react";
@@ -93,7 +93,7 @@ export function AdminPlaystylesManager({
 
   // Header state (clonado como JSON puro)
   const [headerTitle, setHeaderTitle] = React.useState(
-    initialHeader.title || "Playstyles",
+    initialHeader.title || "Instalações",
   );
   const [headerSubtitle, setHeaderSubtitle] = React.useState(
     initialHeader.subtitle || "",
@@ -219,7 +219,7 @@ export function AdminPlaystylesManager({
             return item;
           }),
         );
-        toast.success("Playstyle atualizado.");
+        toast.success("Instalação atualizada.");
       } else {
         setList((prev) => {
           const updatedPrev = res.playstyle.pairedPlaystyleId
@@ -231,7 +231,7 @@ export function AdminPlaystylesManager({
             : prev;
           return [...updatedPrev, res.playstyle];
         });
-        toast.success("Playstyle cadastrado no Neon!");
+        toast.success("Instalação cadastrada no Neon!");
       }
       resetForm();
     } finally {
@@ -256,7 +256,7 @@ export function AdminPlaystylesManager({
         toast.error(res.error);
         return;
       }
-      toast.success("Cabeçalho da página de Playstyles salvo!");
+      toast.success("Cabeçalho da página de Instalações salvo!");
     } finally {
       setSaving(false);
     }
@@ -273,7 +273,7 @@ export function AdminPlaystylesManager({
     setList(reordered);
     const res = await reorderPlaystylesAction(reordered.map((p) => p.id));
     if (res.ok) {
-      toast.success("Ordem dos Playstyles salva.");
+      toast.success("Ordem das instalações salva.");
     } else {
       toast.error(res.error);
     }
@@ -295,7 +295,7 @@ export function AdminPlaystylesManager({
               : "border border-[var(--border-default)] bg-[var(--bg-secondary)] text-[var(--text-secondary)]"
           }`}
         >
-          Biblioteca de Playstyles ({list.length})
+          Biblioteca de Instalações ({list.length})
         </button>
         <button
           type="button"
@@ -306,7 +306,7 @@ export function AdminPlaystylesManager({
               : "border border-[var(--border-default)] bg-[var(--bg-secondary)] text-[var(--text-secondary)]"
           }`}
         >
-          Cabeçalho Explicativo (/playstyles)
+          Cabeçalho Explicativo (Instalações)
         </button>
       </div>
 
@@ -314,7 +314,7 @@ export function AdminPlaystylesManager({
         <form onSubmit={handleSaveHeader} className="space-y-4">
           <Card>
             <CardHeader>
-              <CardTitle>Cabeçalho da Página de Playstyles</CardTitle>
+              <CardTitle>Cabeçalho da Página de Instalações</CardTitle>
             </CardHeader>
             <CardContent className="space-y-4">
               <div className="grid gap-4 sm:grid-cols-2">
@@ -371,7 +371,7 @@ export function AdminPlaystylesManager({
               <NotionEditor
                 initialContent={headerContent}
                 onChange={setHeaderContent}
-                placeholder="Explique como funcionam os Playstyles normais e Plus..."
+                placeholder="Explique como funcionam as instalações do clube..."
               />
 
               <div className="flex justify-end">
@@ -388,7 +388,7 @@ export function AdminPlaystylesManager({
           <Card className="h-fit lg:col-span-2">
             <CardHeader>
               <CardTitle>
-                {editId ? "Editar Playstyle" : "Novo Playstyle"}
+                {editId ? "Editar Instalação" : "Nova Instalação"}
               </CardTitle>
             </CardHeader>
             <CardContent>
@@ -400,7 +400,7 @@ export function AdminPlaystylesManager({
                       value={name}
                       onChange={(e) => setName(e.target.value)}
                       required
-                      placeholder="Nome do Playstyle"
+                      placeholder="Nome da Instalação"
                     />
                   </div>
                   <div className="space-y-1">
@@ -553,7 +553,7 @@ export function AdminPlaystylesManager({
                 <div className="flex gap-2 pt-2">
                   <Button type="submit" className="flex-1" disabled={saving}>
                     <Plus className="h-4 w-4" />
-                    {editId ? "Salvar" : "Cadastrar Playstyle"}
+                    {editId ? "Salvar" : "Cadastrar Instalação"}
                   </Button>
                   {editId ? (
                     <Button
@@ -572,14 +572,14 @@ export function AdminPlaystylesManager({
           <Card className="lg:col-span-3">
             <CardHeader>
               <CardTitle>
-                Playstyles Cadastrados (arraste para reordenar)
+                Instalações Cadastradas (arraste para reordenar)
               </CardTitle>
             </CardHeader>
             <CardContent className="space-y-2">
               {list.length === 0 ? (
                 <div className="flex flex-col items-center gap-2 py-12 text-center text-sm text-[var(--text-secondary)]">
-                  <Sparkles className="h-8 w-8 text-[var(--accent-primary)]" />
-                  <p>Nenhum Playstyle cadastrado ainda.</p>
+                  <Building2 className="h-8 w-8 text-[var(--accent-primary)]" />
+                  <p>Nenhuma instalação cadastrada ainda.</p>
                 </div>
               ) : (
                 <DndContext
@@ -602,7 +602,7 @@ export function AdminPlaystylesManager({
                           />
                         ) : (
                           <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-[var(--border-default)] bg-[var(--bg-card)] text-[var(--accent-primary)]">
-                            <Sparkles className="h-4 w-4" />
+                            <Building2 className="h-4 w-4" />
                           </div>
                         )}
                         <div className="min-w-0 flex-1">
@@ -641,7 +641,7 @@ export function AdminPlaystylesManager({
                               const res = await duplicatePlaystyleAction(p.id);
                               if (res.ok) {
                                 setList((prev) => [...prev, res.playstyle]);
-                                toast.success("Playstyle duplicado.");
+                                toast.success("Instalação duplicada.");
                               } else {
                                 toast.error(res.error);
                               }
@@ -670,15 +670,20 @@ export function AdminPlaystylesManager({
 
       <MediaPickerModal
         open={Boolean(pickerTarget)}
+        multiple={pickerTarget === "gallery"}
         onClose={() => setPickerTarget(null)}
         onSelect={(item) => {
           if (pickerTarget === "hero") setHeaderHeroId(item.id);
           if (pickerTarget === "icon") setIconMediaId(item.id);
           if (pickerTarget === "image") setImageMediaId(item.id);
+          setPickerTarget(null);
+        }}
+        onSelectMultiple={(selected) => {
           if (pickerTarget === "gallery") {
-            setGalleryIds((prev) =>
-              prev.includes(item.id) ? prev : [...prev, item.id],
-            );
+            setGalleryIds((prev) => [
+              ...prev,
+              ...selected.map((s) => s.id).filter((id) => !prev.includes(id)),
+            ]);
           }
           setPickerTarget(null);
         }}
@@ -686,8 +691,8 @@ export function AdminPlaystylesManager({
 
       <ConfirmDialog
         open={Boolean(deleteTarget)}
-        title={`Excluir Playstyle "${deleteTarget?.name || ""}"?`}
-        description="O Playstyle será removido da biblioteca e dos vínculos em builds."
+        title={`Excluir instalação "${deleteTarget?.name || ""}"?`}
+        description="A instalação será removida do catálogo."
         confirmLabel="Excluir"
         destructive
         onCancel={() => setDeleteTarget(null)}
@@ -697,7 +702,7 @@ export function AdminPlaystylesManager({
           setList((prev) => prev.filter((item) => item.id !== deleteTarget.id));
           if (editId === deleteTarget.id) resetForm();
           setDeleteTarget(null);
-          toast.success("Playstyle excluído.");
+          toast.success("Instalação excluída.");
         }}
       />
     </div>

@@ -24,7 +24,7 @@ VALUES
   ('main', 'Maestrias', '/maestrias', 'Award', 40, TRUE, FALSE, TRUE),
   ('main', 'Galeria de Imagens', '/galeria', 'Images', 50, TRUE, TRUE, TRUE),
   -- Itens da Fase 2 (ativos) e Fase 3 (desativados até implementação)
-  ('main', 'Playstyles', '/playstyles', 'Sparkles', 60, TRUE, FALSE, TRUE),
+  ('main', 'Instalações', '/playstyles', 'Building2', 60, TRUE, FALSE, TRUE),
   ('main', 'Táticas e Formações', '/taticas', 'LayoutGrid', 70, TRUE, FALSE, TRUE),
   ('main', 'Guias e Tutoriais', '/guias', 'BookOpen', 80, TRUE, FALSE, TRUE),
   ('main', 'Configurações do Jogo', '/configuracoes-jogo', 'Sliders', 90, TRUE, FALSE, TRUE),

@@ -4,6 +4,7 @@ import {
   categories,
   gameVersions,
   media,
+  playstyles,
   posts,
   postTags,
   postVersions,
@@ -11,10 +12,18 @@ import {
   tags,
 } from "@/db/schema";
 import { canViewContent } from "@/lib/auth/visibility";
+import { extractFirstImageMediaId } from "./service";
 
 export interface PostSummaryItem {
   id: string;
-  postType: "article" | "build" | "tactic" | "guide" | "update" | "setting_page";
+  postType:
+    | "article"
+    | "build"
+    | "tactic"
+    | "guide"
+    | "update"
+    | "setting_page"
+    | "facility";
   title: string;
   slug: string;
   summary: string | null;
@@ -105,7 +114,8 @@ async function hydratePosts(
       visibility: row.visibility,
       isPinned: row.isPinned,
       isFeatured: row.isFeatured,
-      coverMediaId: row.coverMediaId,
+      coverMediaId:
+        row.coverMediaId || extractFirstImageMediaId(row.contentJson),
       category: cat
         ? { id: cat.id, name: cat.name, slug: cat.slug, color: cat.color }
         : null,
@@ -123,9 +133,19 @@ export async function listPublicPosts(options?: {
   categorySlug?: string;
   tagSlug?: string;
   postType?: "article" | "build" | "tactic" | "guide" | "update" | "setting_page";
+  includeFacilities?: boolean;
   order?: "updated" | "created" | "title";
   limit?: number;
 }): Promise<PostSummaryItem[]> {
+  const limit = options?.limit ?? 30;
+  const shouldIncludeFacilities =
+    Boolean(options?.includeFacilities) &&
+    !options?.postType &&
+    !options?.tagSlug &&
+    (!options?.categorySlug ||
+      options.categorySlug === "playstyles" ||
+      options.categorySlug === "instalacoes");
+
   const conditions = [
     eq(posts.status, "published"),
     eq(posts.visibility, "public"),
@@ -135,17 +155,22 @@ export async function listPublicPosts(options?: {
     conditions.push(eq(posts.postType, options.postType));
   }
 
+  let skipPosts = false;
   if (options?.categorySlug) {
     const [cat] = await db
       .select({ id: categories.id })
       .from(categories)
       .where(eq(categories.slug, options.categorySlug))
       .limit(1);
-    if (!cat) return [];
-    conditions.push(eq(posts.categoryId, cat.id));
+    if (!cat) {
+      if (!shouldIncludeFacilities) return [];
+      skipPosts = true;
+    } else {
+      conditions.push(eq(posts.categoryId, cat.id));
+    }
   }
 
-  if (options?.tagSlug) {
+  if (!skipPosts && options?.tagSlug) {
     const [tagRow] = await db
       .select({ id: tags.id })
       .from(tags)
@@ -167,14 +192,72 @@ export async function listPublicPosts(options?: {
         ? desc(posts.createdAt)
         : desc(posts.updatedAt);
 
-  const rows = await db
-    .select()
-    .from(posts)
-    .where(and(...conditions))
-    .orderBy(desc(posts.isPinned), orderByCol)
-    .limit(options?.limit ?? 30);
+  const [postRows, facilityRows] = await Promise.all([
+    skipPosts
+      ? Promise.resolve([])
+      : db
+          .select()
+          .from(posts)
+          .where(and(...conditions))
+          .orderBy(desc(posts.isPinned), orderByCol)
+          .limit(limit),
+    shouldIncludeFacilities
+      ? db
+          .select()
+          .from(playstyles)
+          .where(eq(playstyles.isActive, true))
+          .orderBy(desc(playstyles.updatedAt))
+          .limit(limit)
+      : Promise.resolve([]),
+  ]);
 
-  return hydratePosts(rows);
+  const hydratedPosts = await hydratePosts(postRows);
+
+  if (facilityRows.length === 0) {
+    return hydratedPosts;
+  }
+
+  const facilityItems: PostSummaryItem[] = facilityRows.map((f) => ({
+    id: `facility-${f.id}`,
+    postType: "facility",
+    title: f.name,
+    slug: f.slug,
+    summary: f.description || f.benefits || null,
+    status: "published",
+    visibility: "public",
+    isPinned: false,
+    isFeatured: false,
+    coverMediaId:
+      f.imageMediaId || f.galleryMediaIds?.[0] || f.iconMediaId || null,
+    category: f.category
+      ? {
+          id: `fac-cat-${f.id}`,
+          name: f.category,
+          slug: "playstyles",
+          color: "#A855F7",
+        }
+      : null,
+    authorName: "Administrador",
+    gameVersion: null,
+    tags: [],
+    publishedAt: f.createdAt,
+    createdAt: f.createdAt,
+    updatedAt: f.updatedAt,
+  }));
+
+  const merged = [...hydratedPosts, ...facilityItems];
+  merged.sort((a, b) => {
+    if (a.isPinned !== b.isPinned) return a.isPinned ? -1 : 1;
+    if (options?.order === "title") {
+      return a.title.localeCompare(b.title, "pt-BR");
+    }
+    if (options?.order === "created") {
+      return b.createdAt.getTime() - a.createdAt.getTime();
+    }
+    return b.updatedAt.getTime() - a.updatedAt.getTime();
+  });
+
+  return merged.slice(0, limit);
 }
 
 export async function listAdminPosts(options?: {

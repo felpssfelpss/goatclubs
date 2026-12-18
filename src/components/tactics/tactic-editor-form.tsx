@@ -3,7 +3,7 @@
 import * as React from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { ArrowLeft, Save, Send, Star } from "lucide-react";
+import { ArrowLeft, Image as ImageIcon, Save, Send, Star, X } from "lucide-react";
 import { toast } from "sonner";
 import type {
   BoardArrow,
@@ -23,6 +23,7 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input, Textarea } from "@/components/ui/input";
 import { NotionEditor } from "@/components/editor/notion-editor";
+import { MediaPickerModal } from "@/components/media/media-picker-modal";
 import {
   TacticalBoard,
   type BuildSelectOption,
@@ -63,6 +64,10 @@ export function TacticEditorForm({
         JSON.stringify(initialPost?.contentJson || { type: "doc", content: [] }),
       ) as Record<string, unknown>,
   );
+  const [coverMediaId, setCoverMediaId] = React.useState<string | null>(
+    initialPost?.coverMediaId ?? null,
+  );
+  const [coverPickerOpen, setCoverPickerOpen] = React.useState(false);
   const [categoryId, setCategoryId] = React.useState(initialPost?.categoryId || "");
   const [gameVersionId, setGameVersionId] = React.useState(
     initialPost?.gameVersionId || "",
@@ -124,6 +129,7 @@ export function TacticEditorForm({
           string,
           unknown
         >,
+        coverMediaId,
         categoryId: categoryId || null,
         gameVersionId: gameVersionId || null,
         tagIds: selectedTagIds,
@@ -302,6 +308,41 @@ export function TacticEditorForm({
               {isStartingLineup ? "Ativa" : "Definir"}
             </span>
           </button>
+
+          {/* Foto de Capa */}
+          <div className="space-y-2 rounded-lg border border-[var(--border-default)] bg-[var(--bg-primary)] p-2.5">
+            {coverMediaId ? (
+              <div className="relative overflow-hidden rounded-md border border-[var(--border-default)]">
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img
+                  src={`/api/media/${coverMediaId}/file?variant=thumb`}
+                  alt="Capa da Tática"
+                  className="aspect-video w-full object-cover"
+                />
+                <button
+                  type="button"
+                  onClick={() => setCoverMediaId(null)}
+                  className="absolute right-1.5 top-1.5 rounded bg-black/75 p-1 text-white hover:bg-black cursor-pointer"
+                  title="Remover capa"
+                >
+                  <X className="h-3 w-3" />
+                </button>
+              </div>
+            ) : null}
+            <Button
+              type="button"
+              size="sm"
+              variant="secondary"
+              className="w-full"
+              onClick={() => setCoverPickerOpen(true)}
+            >
+              <ImageIcon className="h-3.5 w-3.5" />
+              {coverMediaId ? "Trocar foto de capa" : "Foto de capa (opcional)"}
+            </Button>
+            <p className="text-[10px] text-[var(--text-secondary)]">
+              Sem capa, a 1ª imagem das anotações será usada automaticamente.
+            </p>
+          </div>
         </div>
       </div>
 
@@ -415,6 +456,13 @@ export function TacticEditorForm({
           placeholder="Cole prints das configurações táticas do EA FC 27 ou detalhe movimentações..."
         />
       </div>
+
+      <MediaPickerModal
+        open={coverPickerOpen}
+        title="Selecionar foto de capa da Tática"
+        onClose={() => setCoverPickerOpen(false)}
+        onSelect={(item) => setCoverMediaId(item.id)}
+      />
     </div>
   );
 }

@@ -46,8 +46,9 @@ export default async function HomePage({ searchParams }: HomePageProps) {
     listPublicPosts({
       categorySlug: params.categoria,
       tagSlug: params.tag,
+      includeFacilities: true,
       order: sortOrder,
-      limit: 18,
+      limit: 24,
     }),
   ]);
 
@@ -295,18 +296,18 @@ export default async function HomePage({ searchParams }: HomePageProps) {
           </Card>
         </Link>
 
-        <Link href="/galeria" className="group">
+        <Link href="/taticas" className="group">
           <Card className="h-full transition-colors group-hover:border-[var(--accent-primary)]/50">
             <CardHeader>
               <div className="flex items-center justify-between">
-                <Search className="h-5 w-5 text-[var(--accent-primary)]" />
-                <span className="text-xs font-medium tabular-nums text-[var(--text-secondary)]">
-                  {taxonomy.tags.length} tags
+                <LayoutGrid className="h-5 w-5 text-[var(--accent-primary)]" />
+                <span className="text-xs font-medium text-[var(--text-secondary)]">
+                  Prancheta
                 </span>
               </div>
-              <CardTitle>Galeria e Busca</CardTitle>
+              <CardTitle>Táticas e Formações</CardTitle>
               <CardDescription>
-                Prints em resolução original no Vercel Blob e pesquisa instantânea (Ctrl + K).
+                Formação titular, prancheta tática interativa com escalação, setas e builds vinculadas.
               </CardDescription>
             </CardHeader>
           </Card>

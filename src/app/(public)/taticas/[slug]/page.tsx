@@ -108,6 +108,17 @@ export default async function TaticaDetailPage({
         </div>
       </div>
 
+      {data.post.coverMediaId ? (
+        <div className="overflow-hidden rounded-2xl border border-[var(--border-default)] bg-[var(--bg-secondary)]">
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img
+            src={`/api/media/${data.post.coverMediaId}/file`}
+            alt={data.post.title}
+            className="max-h-[420px] w-full object-cover"
+          />
+        </div>
+      ) : null}
+
       <header className="space-y-3 border-b border-[var(--border-default)] pb-5">
         <div className="flex flex-wrap gap-2">
           {data.tactic.isStartingLineup ? (

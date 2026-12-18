@@ -273,8 +273,8 @@ function ImageGalleryNodeView(props: NodeViewProps) {
               window.dispatchEvent(
                 new CustomEvent("clubs-lab:gallery-add-image", {
                   detail: {
-                    onPick: (img: GalleryImageItem) => {
-                      updateAttributes({ images: [...images, img] });
+                    onPickMany: (imgs: GalleryImageItem[]) => {
+                      updateAttributes({ images: [...images, ...imgs] });
                     },
                   },
                 }),
@@ -282,7 +282,7 @@ function ImageGalleryNodeView(props: NodeViewProps) {
             }}
             className="rounded bg-[var(--accent-primary)]/15 px-2.5 py-1 font-medium text-[var(--accent-primary)] hover:bg-[var(--accent-primary)]/25 cursor-pointer"
           >
-            + Adicionar imagem
+            + Adicionar imagens
           </button>
           <button
             type="button"

@@ -52,8 +52,8 @@ export const FALLBACK_SITE_SETTINGS: SiteSettings = {
     contentJson: { type: "doc", content: [] },
   },
   playstylesPageHeaderJson: {
-    title: "Playstyles",
-    subtitle: "Biblioteca gerenciável de Playstyles normais e Plus.",
+    title: "Instalações",
+    subtitle: "Catálogo gerenciável de instalações do clube e melhorias.",
     heroMediaId: null,
     contentJson: { type: "doc", content: [] },
   },

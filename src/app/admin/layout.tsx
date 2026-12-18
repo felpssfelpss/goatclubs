@@ -3,6 +3,7 @@ import Link from "next/link";
 import {
   ArrowLeft,
   Award,
+  Building2,
   FileText,
   Images,
   LayoutDashboard,
@@ -10,7 +11,6 @@ import {
   Settings,
   ShieldCheck,
   SlidersHorizontal,
-  Sparkles,
   Tag,
   Users,
 } from "lucide-react";
@@ -85,8 +85,8 @@ export default async function AdminLayout({
                 href="/admin/playstyles"
                 className="inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-sm font-medium text-[var(--text-secondary)] hover:bg-[var(--bg-card)] hover:text-[var(--text-primary)]"
               >
-                <Sparkles className="h-4 w-4" />
-                Playstyles
+                <Building2 className="h-4 w-4" />
+                Instalações
               </Link>
               <Link
                 href="/admin/taticas"

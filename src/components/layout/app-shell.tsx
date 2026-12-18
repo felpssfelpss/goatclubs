@@ -6,6 +6,7 @@ import { usePathname, useRouter } from "next/navigation";
 import {
   Award,
   BookOpen,
+  Building2,
   ChevronLeft,
   ChevronRight,
   FileText,
@@ -50,6 +51,7 @@ const ICON_MAP: Record<string, LucideIcon> = {
   Shield,
   Sliders,
   BookOpen,
+  Building2,
   Search,
   Sparkles,
   GitCompare,

@@ -13,7 +13,11 @@ import {
 import { requireAdmin } from "@/lib/auth/guards";
 import { slugify } from "@/lib/utils/slugify";
 import { savePostSchema, type SavePostInput } from "./schema";
-import { extractMediaRefsFromPost, extractPlainTextFromTipTap } from "./service";
+import {
+  extractFirstImageMediaId,
+  extractMediaRefsFromPost,
+  extractPlainTextFromTipTap,
+} from "./service";
 
 async function generateUniqueSlug(baseText: string, excludeId?: string): Promise<string> {
   const clean = slugify(baseText) || "publicacao";
@@ -61,6 +65,8 @@ export async function savePostAction(input: SavePostInput) {
 
     const data = parsed.data;
     const contentText = extractPlainTextFromTipTap(data.contentJson);
+    const resolvedCoverMediaId =
+      data.coverMediaId || extractFirstImageMediaId(data.contentJson);
     const slug = await generateUniqueSlug(data.slug?.trim() || data.title, data.id);
 
     let savedPost: typeof posts.$inferSelect;
@@ -90,7 +96,7 @@ export async function savePostAction(input: SavePostInput) {
           summary: data.summary || null,
           contentJson: data.contentJson,
           contentText,
-          coverMediaId: data.coverMediaId || null,
+          coverMediaId: resolvedCoverMediaId,
           categoryId: data.categoryId || null,
           gameVersionId: data.gameVersionId || null,
           status: data.status,
@@ -113,7 +119,7 @@ export async function savePostAction(input: SavePostInput) {
           summary: data.summary || null,
           contentJson: data.contentJson,
           contentText,
-          coverMediaId: data.coverMediaId || null,
+          coverMediaId: resolvedCoverMediaId,
           categoryId: data.categoryId || null,
           authorId: admin.profile.id,
           gameVersionId: data.gameVersionId || null,

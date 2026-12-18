@@ -41,6 +41,8 @@ async function generateUniquePlaystyleSlug(
 }
 
 function revalidatePlaystylePaths() {
+  revalidatePath("/");
+  revalidatePath("/publicacoes");
   revalidatePath("/playstyles");
   revalidatePath("/admin/playstyles");
   revalidatePath("/admin");

@@ -30,8 +30,9 @@ export default async function PublicacoesPage({
     listPublicPosts({
       categorySlug: params.categoria,
       tagSlug: params.tag,
+      includeFacilities: true,
       order,
-      limit: 40,
+      limit: 60,
     }),
     getPublicTaxonomySummary(),
   ]);
@@ -44,7 +45,7 @@ export default async function PublicacoesPage({
         <div>
           <h1 className="text-2xl font-bold tracking-tight">Publicações</h1>
           <p className="text-sm text-[var(--text-secondary)]">
-            Artigos, análises, guias, prints comentados e atualizações do modo Clubs.
+            Todas as publicações, builds, táticas, instalações, configurações do jogo, guias e atualizações em um só lugar.
           </p>
         </div>
 

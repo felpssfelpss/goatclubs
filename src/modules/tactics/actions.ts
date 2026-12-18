@@ -15,6 +15,7 @@ import {
 import { requireAdmin } from "@/lib/auth/guards";
 import { slugify } from "@/lib/utils/slugify";
 import {
+  extractFirstImageMediaId,
   extractMediaRefsFromPost,
   extractPlainTextFromTipTap,
 } from "@/modules/posts/service";
@@ -47,6 +48,7 @@ async function generateUniqueTacticSlug(
 
 function revalidateTacticPaths(slug?: string) {
   revalidatePath("/");
+  revalidatePath("/publicacoes");
   revalidatePath("/taticas");
   if (slug) revalidatePath(`/taticas/${slug}`);
   revalidatePath("/admin");
@@ -78,6 +80,8 @@ export async function saveTacticAction(input: SaveTacticInput) {
       .join(" ")
       .trim();
 
+    const resolvedCoverMediaId =
+      data.coverMediaId || extractFirstImageMediaId(data.contentJson);
     const slug = await generateUniqueTacticSlug(
       data.slug?.trim() || data.title,
       data.postId,
@@ -112,7 +116,7 @@ export async function saveTacticAction(input: SaveTacticInput) {
           summary: data.summary || null,
           contentJson: data.contentJson,
           contentText,
-          coverMediaId: data.coverMediaId || null,
+          coverMediaId: resolvedCoverMediaId,
           categoryId: data.categoryId || null,
           gameVersionId: data.gameVersionId || null,
           status: data.status,
@@ -138,7 +142,7 @@ export async function saveTacticAction(input: SaveTacticInput) {
           summary: data.summary || null,
           contentJson: data.contentJson,
           contentText,
-          coverMediaId: data.coverMediaId || null,
+          coverMediaId: resolvedCoverMediaId,
           categoryId: data.categoryId || null,
           authorId: admin.profile.id,
           gameVersionId: data.gameVersionId || null,

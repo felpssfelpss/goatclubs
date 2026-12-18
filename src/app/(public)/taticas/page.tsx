@@ -145,7 +145,18 @@ export default async function TaticasPage() {
                 href={`/taticas/${item.slug}`}
                 className="block group h-full"
               >
-                <Card className="flex h-full flex-col transition-colors group-hover:border-[var(--accent-primary)]/50">
+                <Card className="flex h-full flex-col overflow-hidden transition-colors group-hover:border-[var(--accent-primary)]/50">
+                  {item.coverMediaId ? (
+                    <div className="aspect-video w-full overflow-hidden bg-[var(--bg-secondary)]">
+                      {/* eslint-disable-next-line @next/next/no-img-element */}
+                      <img
+                        src={`/api/media/${item.coverMediaId}/file?variant=thumb`}
+                        alt={item.title}
+                        loading="lazy"
+                        className="h-full w-full object-cover transition-transform duration-200 group-hover:scale-[1.03]"
+                      />
+                    </div>
+                  ) : null}
                   <CardHeader className="flex-1 space-y-2">
                     <div className="flex flex-wrap gap-1.5">
                       {item.isStartingLineup ? (

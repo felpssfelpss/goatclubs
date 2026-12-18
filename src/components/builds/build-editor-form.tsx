@@ -31,6 +31,12 @@ import type {
 import type { MasteryWithDeps } from "@/modules/masteries/queries";
 import type { PlaystyleRow } from "@/modules/playstyles/queries";
 import { saveBuildAction } from "@/modules/builds/actions";
+import {
+  formatHeightForSave,
+  formatHeightInput,
+  formatWeightForSave,
+  formatWeightInput,
+} from "@/lib/utils/build-format";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input, Textarea } from "@/components/ui/input";
@@ -144,8 +150,12 @@ export function BuildEditorForm({
     (initialBuild?.secondaryPositions || []).join(", "),
   );
   const [archetype, setArchetype] = React.useState(initialBuild?.archetype || "");
-  const [height, setHeight] = React.useState(initialBuild?.height || "");
-  const [weight, setWeight] = React.useState(initialBuild?.weight || "");
+  const [height, setHeight] = React.useState(() =>
+    formatHeightInput(initialBuild?.height || ""),
+  );
+  const [weight, setWeight] = React.useState(() =>
+    formatWeightInput(initialBuild?.weight || ""),
+  );
   const [preferredFoot, setPreferredFoot] = React.useState(
     initialBuild?.preferredFoot || "",
   );
@@ -240,8 +250,8 @@ export function BuildEditorForm({
           .map((s) => s.trim())
           .filter(Boolean),
         archetype: archetype.trim() || null,
-        height: height.trim() || null,
-        weight: weight.trim() || null,
+        height: formatHeightForSave(height),
+        weight: formatWeightForSave(weight),
         preferredFoot: preferredFoot.trim() || null,
         level: level.trim() || null,
         playstyleSummary: playstyleSummary.trim() || null,
@@ -317,8 +327,8 @@ export function BuildEditorForm({
   function applyReviewedAiDraft(payload: ReviewedAiBuildApplyPayload) {
     if (payload.primaryPosition) setPrimaryPosition(payload.primaryPosition);
     if (payload.archetype) setArchetype(payload.archetype);
-    if (payload.height) setHeight(payload.height);
-    if (payload.weight) setWeight(payload.weight);
+    if (payload.height) setHeight(formatHeightInput(payload.height));
+    if (payload.weight) setWeight(formatWeightInput(payload.weight));
     if (payload.preferredFoot) setPreferredFoot(payload.preferredFoot);
     if (payload.level) setLevel(payload.level);
     if (payload.pointsInvested) setPointsInvested(payload.pointsInvested);
@@ -447,20 +457,38 @@ export function BuildEditorForm({
                 />
               </div>
               <div className="space-y-1">
-                <label className="text-[var(--text-secondary)]">Altura</label>
-                <Input
-                  value={height}
-                  onChange={(e) => setHeight(e.target.value)}
-                  placeholder="Ex.: 1,78m"
-                />
+                <label className="text-[var(--text-secondary)]">
+                  Altura (metros)
+                </label>
+                <div className="relative">
+                  <Input
+                    value={height}
+                    inputMode="numeric"
+                    onChange={(e) => setHeight(formatHeightInput(e.target.value))}
+                    placeholder="1,78"
+                    className="pr-9 tabular-nums"
+                  />
+                  <span className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-[11px] font-semibold text-[var(--text-secondary)]">
+                    m
+                  </span>
+                </div>
               </div>
               <div className="space-y-1">
-                <label className="text-[var(--text-secondary)]">Peso</label>
-                <Input
-                  value={weight}
-                  onChange={(e) => setWeight(e.target.value)}
-                  placeholder="Ex.: 68kg"
-                />
+                <label className="text-[var(--text-secondary)]">
+                  Peso (kg)
+                </label>
+                <div className="relative">
+                  <Input
+                    value={weight}
+                    inputMode="numeric"
+                    onChange={(e) => setWeight(formatWeightInput(e.target.value))}
+                    placeholder="72"
+                    className="pr-10 tabular-nums"
+                  />
+                  <span className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-[11px] font-semibold text-[var(--text-secondary)]">
+                    kg
+                  </span>
+                </div>
               </div>
               <div className="space-y-1">
                 <label className="text-[var(--text-secondary)]">
@@ -793,9 +821,12 @@ export function BuildEditorForm({
         <div className="space-y-4">
           <Card>
             <CardHeader className="pb-3">
-              <CardTitle className="text-sm">Imagem de Capa</CardTitle>
+              <CardTitle className="text-sm">Imagem de Capa (opcional)</CardTitle>
             </CardHeader>
             <CardContent className="space-y-3">
+              <p className="text-[11px] text-[var(--text-secondary)]">
+                Se não escolher uma capa, a 1ª imagem adicionada no conteúdo será usada automaticamente.
+              </p>
               {coverMediaId ? (
                 <div className="relative overflow-hidden rounded-lg border border-[var(--border-default)]">
                   {/* eslint-disable-next-line @next/next/no-img-element */}

@@ -16,10 +16,10 @@ export default async function AdminPlaystylesPage() {
     <div className="space-y-6">
       <div>
         <h1 className="text-2xl font-bold tracking-tight">
-          Gerenciamento de Playstyles
+          Gerenciamento de Instalações
         </h1>
         <p className="text-sm text-[var(--text-secondary)]">
-          Cadastre Playstyles normais e Plus, vincule pares para comparação lado a lado e associe às suas builds.
+          Cadastre e organize instalações, níveis/versões, benefícios, requisitos e prints gerenciáveis no Neon.
         </p>
       </div>
 

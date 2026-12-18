@@ -3,7 +3,7 @@
 import * as React from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { Award, FileText, LayoutGrid, Search, Sparkles, Tag, X } from "lucide-react";
+import { Award, Building2, FileText, LayoutGrid, Search, Tag, X } from "lucide-react";
 
 interface SearchResultPayload {
   posts: Array<{
@@ -240,7 +240,7 @@ export function GlobalSearchCommand() {
                   {results.playstyles && results.playstyles.length > 0 ? (
                     <div className="space-y-1">
                       <p className="px-2 text-[11px] font-semibold uppercase tracking-wider text-[var(--text-secondary)]">
-                        Playstyles
+                        Instalações
                       </p>
                       {results.playstyles.map((ps) => (
                         <Link
@@ -250,7 +250,7 @@ export function GlobalSearchCommand() {
                           className="flex items-center justify-between rounded-lg px-2.5 py-2 hover:bg-[var(--bg-secondary)]"
                         >
                           <span className="flex items-center gap-2">
-                            <Sparkles className="h-4 w-4 text-[var(--accent-primary)]" />
+                            <Building2 className="h-4 w-4 text-[var(--accent-primary)]" />
                             <span>{ps.name}</span>
                           </span>
                           <span className="text-xs text-[var(--text-secondary)]">

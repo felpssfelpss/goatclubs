@@ -75,10 +75,13 @@ export function NotionEditor({
   placeholder = 'Comece a escrever, pressione Ctrl + V para colar prints ou clique em "+ Bloco"...',
 }: NotionEditorProps) {
   const [mediaModalOpen, setMediaModalOpen] = React.useState(false);
+  const [mediaInsertMode, setMediaInsertMode] = React.useState<
+    "images" | "gallery"
+  >("images");
   const [blockMenuOpen, setBlockMenuOpen] = React.useState(false);
   const [uploadingPaste, setUploadingPaste] = React.useState(false);
   const galleryPickerCallbackRef = React.useRef<
-    ((img: GalleryImageItem) => void) | null
+    ((imgs: GalleryImageItem[]) => void) | null
   >(null);
 
   const editor = useEditor({
@@ -188,20 +191,72 @@ export function NotionEditor({
     }
   }
 
-  // Ouve eventos de "Adicionar imagem" dentro de um bloco ImageGallery
+  // Ouve eventos de "Adicionar imagens" dentro de um bloco ImageGallery e inserção externa (ex.: sidebar da publicação)
   React.useEffect(() => {
     function handleGalleryAdd(event: Event) {
       const custom = event as CustomEvent<{
-        onPick: (img: GalleryImageItem) => void;
+        onPickMany?: (imgs: GalleryImageItem[]) => void;
+        onPick?: (img: GalleryImageItem) => void;
       }>;
-      galleryPickerCallbackRef.current = custom.detail.onPick;
+      galleryPickerCallbackRef.current = (imgs) => {
+        if (custom.detail.onPickMany) {
+          custom.detail.onPickMany(imgs);
+        } else if (custom.detail.onPick) {
+          for (const img of imgs) custom.detail.onPick(img);
+        }
+      };
+      setMediaInsertMode("images");
       setMediaModalOpen(true);
     }
 
+    function handleExternalInsert(event: Event) {
+      if (!editor) return;
+      const custom = event as CustomEvent<{
+        images: GalleryImageItem[];
+        asGallery?: boolean;
+      }>;
+      const imgs = custom.detail?.images || [];
+      if (imgs.length === 0) return;
+
+      if (custom.detail.asGallery && imgs.length > 1) {
+        editor
+          .chain()
+          .focus()
+          .insertContent({
+            type: "imageGallery",
+            attrs: {
+              columns: imgs.length >= 3 ? 3 : 2,
+              images: imgs,
+            },
+          })
+          .run();
+      } else {
+        const nodes = imgs.map((imgData) => ({
+          type: "richImage",
+          attrs: {
+            ...imgData,
+            width: "100%",
+            align: "center",
+            description: "",
+          },
+        }));
+        editor.chain().focus().insertContent(nodes).run();
+      }
+    }
+
     window.addEventListener("clubs-lab:gallery-add-image", handleGalleryAdd);
-    return () =>
-      window.removeEventListener("clubs-lab:gallery-add-image", handleGalleryAdd);
-  }, []);
+    window.addEventListener("clubs-lab:insert-images", handleExternalInsert);
+    return () => {
+      window.removeEventListener(
+        "clubs-lab:gallery-add-image",
+        handleGalleryAdd,
+      );
+      window.removeEventListener(
+        "clubs-lab:insert-images",
+        handleExternalInsert,
+      );
+    };
+  }, [editor]);
 
   if (!editor) {
     return (
@@ -340,25 +395,22 @@ export function NotionEditor({
             <div className="absolute left-0 top-10 z-30 grid w-64 gap-1 rounded-xl border border-[var(--border-default)] bg-[var(--bg-card)] p-2 shadow-xl">
               {[
                 {
-                  label: "Imagem / Print (Biblioteca)",
+                  label: "Imagem(ns) / Prints (1 ou várias)",
                   Icon: ImageIcon,
                   action: () => {
                     galleryPickerCallbackRef.current = null;
+                    setMediaInsertMode("images");
                     setMediaModalOpen(true);
                   },
                 },
                 {
                   label: "Galeria de Imagens (lado a lado)",
                   Icon: Images,
-                  action: () =>
-                    editor
-                      .chain()
-                      .focus()
-                      .insertContent({
-                        type: "imageGallery",
-                        attrs: { columns: 2, images: [] },
-                      })
-                      .run(),
+                  action: () => {
+                    galleryPickerCallbackRef.current = null;
+                    setMediaInsertMode("gallery");
+                    setMediaModalOpen(true);
+                  },
                 },
                 {
                   label: "Checklist (Lista de tarefas)",
@@ -445,6 +497,21 @@ export function NotionEditor({
             </div>
           ) : null}
         </div>
+
+        {/* Atalho direto para inserir 1 ou várias imagens */}
+        <button
+          type="button"
+          title="Selecionar uma ou mais imagens da biblioteca / enviar"
+          onClick={() => {
+            galleryPickerCallbackRef.current = null;
+            setMediaInsertMode("images");
+            setMediaModalOpen(true);
+          }}
+          className="inline-flex h-8 items-center gap-1 rounded-md border border-[var(--border-default)] bg-[var(--bg-card)] px-2.5 text-xs font-medium text-[var(--text-primary)] hover:border-[var(--accent-primary)]/50 hover:text-[var(--accent-primary)] cursor-pointer"
+        >
+          <Images className="h-3.5 w-3.5 text-[var(--accent-primary)]" />
+          + Imagens
+        </button>
 
         <span className="mx-1 h-5 w-px bg-[var(--border-default)]" />
 
@@ -704,39 +771,57 @@ export function NotionEditor({
 
       <MediaPickerModal
         open={mediaModalOpen}
-        title="Inserir imagem no conteúdo"
+        multiple
+        title={
+          mediaInsertMode === "gallery"
+            ? "Selecionar imagens para Galeria lado a lado"
+            : "Selecionar uma ou mais imagens para inserir"
+        }
         onClose={() => {
           setMediaModalOpen(false);
           galleryPickerCallbackRef.current = null;
         }}
-        onSelect={(item) => {
-          const imgData: GalleryImageItem = {
+        onSelectMultiple={(selectedItems) => {
+          const mapped: GalleryImageItem[] = selectedItems.map((item) => ({
             mediaId: item.id,
             src: `/api/media/${item.id}/file`,
             alt: item.altText || item.displayName,
             title: item.title || item.displayName,
             caption: item.caption || "",
             credit: item.creditSource || "",
-          };
+          }));
 
           if (galleryPickerCallbackRef.current) {
-            galleryPickerCallbackRef.current(imgData);
+            galleryPickerCallbackRef.current(mapped);
             galleryPickerCallbackRef.current = null;
-          } else {
+            return;
+          }
+
+          if (mediaInsertMode === "gallery") {
             editor
               .chain()
               .focus()
               .insertContent({
-                type: "richImage",
+                type: "imageGallery",
                 attrs: {
-                  ...imgData,
-                  width: "100%",
-                  align: "center",
-                  description: item.description || "",
+                  columns: mapped.length >= 3 ? 3 : 2,
+                  images: mapped,
                 },
               })
               .run();
+            return;
           }
+
+          const nodes = selectedItems.map((item, idx) => ({
+            type: "richImage",
+            attrs: {
+              ...mapped[idx],
+              width: "100%",
+              align: "center",
+              description: item.description || "",
+            },
+          }));
+          editor.chain().focus().insertContent(nodes).run();
         }}
       />
     </div>

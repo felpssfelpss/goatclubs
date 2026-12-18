@@ -16,6 +16,7 @@ import {
   tags,
 } from "@/db/schema";
 import { canViewContent } from "@/lib/auth/visibility";
+import { extractFirstImageMediaId } from "@/modules/posts/service";
 
 export interface BuildListItem {
   buildId: string;
@@ -120,7 +121,8 @@ async function hydrateBuildRows(
       summary: post.summary,
       status: post.status,
       visibility: post.visibility,
-      coverMediaId: post.coverMediaId,
+      coverMediaId:
+        post.coverMediaId || extractFirstImageMediaId(post.contentJson),
       primaryPosition: build.primaryPosition,
       secondaryPositions: build.secondaryPositions,
       archetype: build.archetype,

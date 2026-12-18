@@ -2,7 +2,7 @@
 
 import * as React from "react";
 import Link from "next/link";
-import { GitCompare, Search, Sparkles } from "lucide-react";
+import { Building2, GitCompare, Search } from "lucide-react";
 import type { PlaystyleRow } from "@/modules/playstyles/queries";
 import {
   Card,
@@ -128,8 +128,8 @@ export function PlaystylesPublicClient({
                 : "border border-[var(--border-default)] bg-[var(--bg-secondary)] text-[var(--text-secondary)]"
             }`}
           >
-            <Sparkles className="h-4 w-4" />
-            Biblioteca ({playstyles.length})
+            <Building2 className="h-4 w-4" />
+            Instalações ({playstyles.length})
           </button>
           <button
             type="button"
@@ -157,16 +157,16 @@ export function PlaystylesPublicClient({
 
       {playstyles.length === 0 ? (
         <EmptyState
-          icon={Sparkles}
-          title="Nenhum Playstyle cadastrado ainda"
-          description="Todo o catálogo de Playstyles é personalizável pelo painel administrativo sem listas fixas no código."
+          icon={Building2}
+          title="Nenhuma instalação cadastrada ainda"
+          description="Todo o catálogo de instalações é personalizável pelo painel administrativo sem listas fixas no código."
           action={
             isAdmin ? (
               <Link
                 href="/admin/playstyles"
                 className="inline-flex h-10 items-center gap-2 rounded-lg bg-[var(--accent-primary)] px-4 text-sm font-semibold text-[var(--accent-foreground)]"
               >
-                Cadastrar Playstyles
+                Cadastrar Instalações
               </Link>
             ) : undefined
           }
@@ -179,7 +179,7 @@ export function PlaystylesPublicClient({
               <Input
                 value={search}
                 onChange={(e) => setSearch(e.target.value)}
-                placeholder="Pesquisar Playstyle..."
+                placeholder="Pesquisar instalação..."
                 className="h-9 pl-9"
               />
             </div>
@@ -252,7 +252,7 @@ export function PlaystylesPublicClient({
                             />
                           ) : (
                             <div className="flex h-10 w-10 items-center justify-center rounded-lg border border-[var(--border-default)] bg-[var(--bg-secondary)] text-[var(--accent-primary)]">
-                              <Sparkles className="h-5 w-5" />
+                              <Building2 className="h-5 w-5" />
                             </div>
                           )}
                           <div>

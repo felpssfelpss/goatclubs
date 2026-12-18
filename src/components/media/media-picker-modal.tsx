@@ -14,7 +14,9 @@ interface MediaPickerModalProps {
   open: boolean;
   maxUploadMb?: number;
   title?: string;
-  onSelect: (item: MediaRecord) => void;
+  multiple?: boolean;
+  onSelect?: (item: MediaRecord) => void;
+  onSelectMultiple?: (items: MediaRecord[]) => void;
   onClose: () => void;
 }
 
@@ -22,7 +24,9 @@ export function MediaPickerModal({
   open,
   maxUploadMb = 15,
   title = "Selecionar imagem da Biblioteca de Mídia",
+  multiple = false,
   onSelect,
+  onSelectMultiple,
   onClose,
 }: MediaPickerModalProps) {
   const [items, setItems] = React.useState<MediaRecord[]>([]);
@@ -30,10 +34,15 @@ export function MediaPickerModal({
   const [loading, setLoading] = React.useState(false);
   const [search, setSearch] = React.useState("");
   const [tab, setTab] = React.useState<"library" | "upload">("library");
-  const [selectedId, setSelectedId] = React.useState<string | null>(null);
+  const [selectedIds, setSelectedIds] = React.useState<string[]>([]);
 
   React.useEffect(() => {
-    if (!open) return;
+    if (!open) {
+      setSelectedIds([]);
+      setSearch("");
+      setTab("library");
+      return;
+    }
     setLoading(true);
     fetch("/api/media")
       .then((res) => res.json())
@@ -55,7 +64,32 @@ export function MediaPickerModal({
       .includes(q);
   });
 
-  const selectedItem = items.find((i) => i.id === selectedId) || null;
+  function toggleSelection(id: string) {
+    if (!multiple) {
+      setSelectedIds([id]);
+      return;
+    }
+    setSelectedIds((prev) =>
+      prev.includes(id) ? prev.filter((item) => item !== id) : [...prev, id],
+    );
+  }
+
+  const itemById = new Map(items.map((i) => [i.id, i]));
+  const selectedItems = selectedIds
+    .map((id) => itemById.get(id))
+    .filter((v): v is MediaRecord => Boolean(v));
+
+  function handleConfirm() {
+    if (selectedItems.length === 0) return;
+    if (multiple && onSelectMultiple) {
+      onSelectMultiple(selectedItems);
+    } else if (onSelect && selectedItems[0]) {
+      onSelect(selectedItems[0]);
+    } else if (onSelectMultiple) {
+      onSelectMultiple(selectedItems);
+    }
+    onClose();
+  }
 
   return (
     <div
@@ -65,7 +99,14 @@ export function MediaPickerModal({
     >
       <div className="flex max-h-[88vh] w-full max-w-4xl flex-col rounded-xl border border-[var(--border-default)] bg-[var(--bg-card)] shadow-2xl">
         <div className="flex items-center justify-between border-b border-[var(--border-default)] px-5 py-4">
-          <h3 className="text-base font-semibold">{title}</h3>
+          <div>
+            <h3 className="text-base font-semibold">{title}</h3>
+            {multiple ? (
+              <p className="text-xs text-[var(--text-secondary)]">
+                Clique em quantas imagens quiser para selecionar várias de uma vez (a ordem numérica é preservada).
+              </p>
+            ) : null}
+          </div>
           <button
             type="button"
             onClick={onClose}
@@ -96,7 +137,7 @@ export function MediaPickerModal({
                 : "text-[var(--text-secondary)]"
             }`}
           >
-            Enviar nova (ou Ctrl + V)
+            Enviar {multiple ? "imagens" : "nova"} (ou Ctrl + V)
           </button>
         </div>
 
@@ -107,8 +148,17 @@ export function MediaPickerModal({
               maxUploadMb={maxUploadMb}
               onUploaded={(uploaded) => {
                 setItems((prev) => [...uploaded, ...prev]);
-                if (uploaded[0]) {
-                  setSelectedId(uploaded[0].id);
+                if (uploaded.length > 0) {
+                  if (multiple) {
+                    setSelectedIds((prev) => [
+                      ...prev,
+                      ...uploaded
+                        .map((u) => u.id)
+                        .filter((id) => !prev.includes(id)),
+                    ]);
+                  } else {
+                    setSelectedIds([uploaded[0].id]);
+                  }
                   setTab("library");
                 }
               }}
@@ -131,17 +181,18 @@ export function MediaPickerModal({
                 </p>
               ) : filtered.length === 0 ? (
                 <p className="py-8 text-center text-sm text-[var(--text-secondary)]">
-                  Nenhuma imagem encontrada. Use a aba &ldquo;Enviar nova&rdquo;.
+                  Nenhuma imagem encontrada. Use a aba &ldquo;Enviar&rdquo;.
                 </p>
               ) : (
                 <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 md:grid-cols-4">
                   {filtered.map((item) => {
-                    const isSelected = selectedId === item.id;
+                    const selIndex = selectedIds.indexOf(item.id);
+                    const isSelected = selIndex !== -1;
                     return (
                       <button
                         key={item.id}
                         type="button"
-                        onClick={() => setSelectedId(item.id)}
+                        onClick={() => toggleSelection(item.id)}
                         className={`group relative overflow-hidden rounded-lg border text-left transition-colors cursor-pointer ${
                           isSelected
                             ? "border-[var(--accent-primary)] ring-2 ring-[var(--accent-primary)]"
@@ -157,8 +208,8 @@ export function MediaPickerModal({
                           />
                         </div>
                         {isSelected ? (
-                          <span className="absolute right-1.5 top-1.5 flex h-5 w-5 items-center justify-center rounded-full bg-[var(--accent-primary)] text-[var(--accent-foreground)]">
-                            <Check className="h-3 w-3" />
+                          <span className="absolute right-1.5 top-1.5 flex h-5 min-w-5 items-center justify-center rounded-full bg-[var(--accent-primary)] px-1 text-[10px] font-extrabold text-[var(--accent-foreground)] tabular-nums">
+                            {multiple ? selIndex + 1 : <Check className="h-3 w-3" />}
                           </span>
                         ) : null}
                         <p className="truncate p-2 text-xs font-medium">
@@ -173,22 +224,41 @@ export function MediaPickerModal({
           )}
         </div>
 
-        <div className="flex items-center justify-end gap-2 border-t border-[var(--border-default)] px-5 py-3">
-          <Button type="button" variant="secondary" onClick={onClose}>
-            Cancelar
-          </Button>
-          <Button
-            type="button"
-            disabled={!selectedItem}
-            onClick={() => {
-              if (selectedItem) {
-                onSelect(selectedItem);
-                onClose();
-              }
-            }}
-          >
-            Usar imagem selecionada
-          </Button>
+        <div className="flex flex-wrap items-center justify-between gap-2 border-t border-[var(--border-default)] px-5 py-3">
+          <div className="flex items-center gap-2 text-xs text-[var(--text-secondary)]">
+            {multiple ? (
+              <>
+                <span className="tabular-nums font-medium text-[var(--text-primary)]">
+                  {selectedItems.length} selecionada(s)
+                </span>
+                {selectedItems.length > 0 ? (
+                  <button
+                    type="button"
+                    onClick={() => setSelectedIds([])}
+                    className="text-[var(--accent-primary)] hover:underline cursor-pointer"
+                  >
+                    Limpar seleção
+                  </button>
+                ) : null}
+              </>
+            ) : null}
+          </div>
+          <div className="flex items-center gap-2">
+            <Button type="button" variant="secondary" onClick={onClose}>
+              Cancelar
+            </Button>
+            <Button
+              type="button"
+              disabled={selectedItems.length === 0}
+              onClick={handleConfirm}
+            >
+              {multiple
+                ? selectedItems.length > 1
+                  ? `Usar ${selectedItems.length} imagens`
+                  : "Usar imagem selecionada"
+                : "Usar imagem selecionada"}
+            </Button>
+          </div>
         </div>
       </div>
     </div>

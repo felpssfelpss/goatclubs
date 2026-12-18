@@ -10,11 +10,49 @@ interface PostCardProps {
   viewMode?: "cards" | "list";
 }
 
+const POST_TYPE_BADGE: Record<
+  PostSummaryItem["postType"],
+  { label: string; className: string } | null
+> = {
+  article: null,
+  build: {
+    label: "Build",
+    className:
+      "border-[var(--accent-primary)]/40 bg-[var(--accent-primary)]/15 text-[var(--accent-primary)] font-semibold",
+  },
+  tactic: {
+    label: "Tática",
+    className: "border-[#22C55E]/40 bg-[#22C55E]/15 text-[#22C55E] font-semibold",
+  },
+  facility: {
+    label: "Instalação",
+    className: "border-[#A855F7]/40 bg-[#A855F7]/15 text-[#A855F7] font-semibold",
+  },
+  setting_page: {
+    label: "Config. do Jogo",
+    className: "border-[#38BDF8]/40 bg-[#38BDF8]/15 text-[#38BDF8] font-semibold",
+  },
+  guide: {
+    label: "Guia",
+    className: "border-[#F59E0B]/40 bg-[#F59E0B]/15 text-[#F59E0B] font-semibold",
+  },
+  update: {
+    label: "Atualização",
+    className: "border-[#EF4444]/40 bg-[#EF4444]/15 text-[#EF4444] font-semibold",
+  },
+};
+
 export function PostCard({ post, viewMode = "cards" }: PostCardProps) {
   const href =
     post.postType === "build"
       ? `/builds/${post.slug}`
-      : `/publicacoes/${post.slug}`;
+      : post.postType === "tactic"
+        ? `/taticas/${post.slug}`
+        : post.postType === "facility"
+          ? "/playstyles"
+          : `/publicacoes/${post.slug}`;
+
+  const typeBadge = POST_TYPE_BADGE[post.postType];
 
   if (viewMode === "list") {
     return (
@@ -35,6 +73,9 @@ export function PostCard({ post, viewMode = "cards" }: PostCardProps) {
 
             <div className="min-w-0 flex-1 space-y-2">
               <div className="flex flex-wrap items-center gap-1.5">
+                {typeBadge ? (
+                  <Badge className={typeBadge.className}>{typeBadge.label}</Badge>
+                ) : null}
                 {post.category ? (
                   <Badge>
                     <span
@@ -108,6 +149,9 @@ export function PostCard({ post, viewMode = "cards" }: PostCardProps) {
 
         <CardHeader className="flex-1">
           <div className="flex flex-wrap items-center gap-1.5">
+            {typeBadge ? (
+              <Badge className={typeBadge.className}>{typeBadge.label}</Badge>
+            ) : null}
             {post.category ? (
               <Badge>
                 <span

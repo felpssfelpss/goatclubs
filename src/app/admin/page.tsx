@@ -1,6 +1,7 @@
 import Link from "next/link";
 import {
   Award,
+  Building2,
   Database,
   FileJson,
   FilePenLine,
@@ -11,7 +12,6 @@ import {
   Settings,
   Shield,
   SlidersHorizontal,
-  Sparkles,
   Tag,
 } from "lucide-react";
 import { requireAdmin } from "@/lib/auth/guards";
@@ -52,10 +52,10 @@ export default async function AdminDashboardPage() {
       icon: Award,
     },
     {
-      label: "Playstyles",
+      label: "Instalações",
       value: metrics.totalPlaystyles,
-      sub: "Normais e Plus no Neon",
-      icon: Sparkles,
+      sub: "Cadastradas no Neon",
+      icon: Building2,
     },
     {
       label: "Imagens",
@@ -121,8 +121,8 @@ export default async function AdminDashboardPage() {
             href="/admin/playstyles"
             className="inline-flex h-9 items-center gap-1.5 rounded-lg border border-[var(--border-default)] bg-[var(--bg-card)] px-3 text-xs font-medium hover:bg-[var(--bg-secondary)]"
           >
-            <Sparkles className="h-3.5 w-3.5 text-[var(--accent-primary)]" />
-            Playstyles
+            <Building2 className="h-3.5 w-3.5 text-[var(--accent-primary)]" />
+            Instalações
           </Link>
           <Link
             href="/admin/taticas/nova"

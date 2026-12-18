@@ -9,6 +9,7 @@ import {
   tactics,
 } from "@/db/schema";
 import { canViewContent } from "@/lib/auth/visibility";
+import { extractFirstImageMediaId } from "@/modules/posts/service";
 import type { PitchPlayer } from "./presets";
 
 export interface TacticListItem {
@@ -17,6 +18,7 @@ export interface TacticListItem {
   title: string;
   slug: string;
   summary: string | null;
+  coverMediaId: string | null;
   status: "draft" | "published" | "archived";
   visibility: "public" | "private" | "unlisted";
   isStartingLineup: boolean;
@@ -76,6 +78,8 @@ export async function listTactics(options: {
     title: post.title,
     slug: post.slug,
     summary: post.summary,
+    coverMediaId:
+      post.coverMediaId || extractFirstImageMediaId(post.contentJson),
     status: post.status,
     visibility: post.visibility,
     isStartingLineup: tactic.isStartingLineup,
@@ -156,7 +160,12 @@ export async function getTacticBySlug(options: {
   }));
 
   return {
-    post: row.post,
+    post: {
+      ...row.post,
+      coverMediaId:
+        row.post.coverMediaId ||
+        extractFirstImageMediaId(row.post.contentJson),
+    },
     tactic: row.tactic,
     formation: row.formation,
     players,
@@ -236,7 +245,12 @@ export async function getAdminTacticForEditor(postId: string) {
   }));
 
   return {
-    post: row.post,
+    post: {
+      ...row.post,
+      coverMediaId:
+        row.post.coverMediaId ||
+        extractFirstImageMediaId(row.post.contentJson),
+    },
     tactic: row.tactic,
     formation: row.formation,
     players,

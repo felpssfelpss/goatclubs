@@ -28,7 +28,7 @@ export default async function PlaystylesPage() {
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img
               src={`/api/media/${header.heroMediaId}/file`}
-              alt={header.title || "Playstyles"}
+              alt={header.title || "Instalações"}
               className="max-h-64 w-full object-cover"
             />
           </div>
@@ -36,11 +36,11 @@ export default async function PlaystylesPage() {
 
         <div className="space-y-1">
           <h1 className="text-2xl font-bold tracking-tight sm:text-3xl">
-            {header?.title || "Playstyles"}
+            {header?.title || "Instalações"}
           </h1>
           <p className="text-sm text-[var(--text-secondary)]">
             {header?.subtitle ||
-              "Biblioteca gerenciável de Playstyles normais e Plus."}
+              "Catálogo gerenciável de instalações do clube, melhorias e benefícios."}
           </p>
         </div>
 
