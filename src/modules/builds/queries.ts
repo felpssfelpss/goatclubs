@@ -1,4 +1,4 @@
-import { and, asc, desc, eq, inArray } from "drizzle-orm";
+import { and, asc, desc, eq, inArray, sql } from "drizzle-orm";
 import { db } from "@/db";
 import {
   buildAttributes,
@@ -149,7 +149,7 @@ export async function listPublicBuilds(filters?: {
   archetype?: string;
   mode?: string;
   statusSlug?: string;
-  order?: "updated" | "created" | "title";
+  order?: "published" | "updated" | "created" | "title";
 }): Promise<BuildListItem[]> {
   const conditions = [
     eq(posts.postType, "build"),
@@ -179,9 +179,11 @@ export async function listPublicBuilds(filters?: {
   const orderCol =
     filters?.order === "title"
       ? asc(posts.title)
-      : filters?.order === "created"
-        ? desc(posts.createdAt)
-        : desc(posts.updatedAt);
+      : filters?.order === "updated"
+        ? desc(posts.updatedAt)
+        : filters?.order === "created"
+          ? desc(posts.createdAt)
+          : sql`COALESCE(${posts.publishedAt}, ${posts.createdAt}) DESC`;
 
   const rows = await db
     .select({ build: builds, post: posts })

@@ -29,9 +29,11 @@ interface BuildsPageProps {
 export default async function BuildsPage({ searchParams }: BuildsPageProps) {
   const params = await searchParams;
   const order =
-    params.ordem === "created" || params.ordem === "title"
+    params.ordem === "updated" ||
+    params.ordem === "created" ||
+    params.ordem === "title"
       ? params.ordem
-      : "updated";
+      : "published";
 
   const [session, statuses, rows] = await Promise.all([
     getCurrentSession(),

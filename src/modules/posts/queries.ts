@@ -1,4 +1,4 @@
-import { and, asc, desc, eq, inArray } from "drizzle-orm";
+import { and, asc, desc, eq, inArray, sql } from "drizzle-orm";
 import { db } from "@/db";
 import {
   categories,
@@ -134,7 +134,7 @@ export async function listPublicPosts(options?: {
   tagSlug?: string;
   postType?: "article" | "build" | "tactic" | "guide" | "update" | "setting_page";
   includeFacilities?: boolean;
-  order?: "updated" | "created" | "title";
+  order?: "published" | "updated" | "created" | "title";
   limit?: number;
 }): Promise<PostSummaryItem[]> {
   const limit = options?.limit ?? 30;
@@ -188,9 +188,11 @@ export async function listPublicPosts(options?: {
   const orderByCol =
     options?.order === "title"
       ? asc(posts.title)
-      : options?.order === "created"
-        ? desc(posts.createdAt)
-        : desc(posts.updatedAt);
+      : options?.order === "updated"
+        ? desc(posts.updatedAt)
+        : options?.order === "created"
+          ? desc(posts.createdAt)
+          : sql`COALESCE(${posts.publishedAt}, ${posts.createdAt}) DESC`;
 
   const [postRows, facilityRows] = await Promise.all([
     skipPosts
@@ -206,7 +208,11 @@ export async function listPublicPosts(options?: {
           .select()
           .from(playstyles)
           .where(eq(playstyles.isActive, true))
-          .orderBy(desc(playstyles.updatedAt))
+          .orderBy(
+            options?.order === "updated"
+              ? desc(playstyles.updatedAt)
+              : desc(playstyles.createdAt),
+          )
           .limit(limit)
       : Promise.resolve([]),
   ]);
@@ -251,10 +257,15 @@ export async function listPublicPosts(options?: {
     if (options?.order === "title") {
       return a.title.localeCompare(b.title, "pt-BR");
     }
+    if (options?.order === "updated") {
+      return b.updatedAt.getTime() - a.updatedAt.getTime();
+    }
     if (options?.order === "created") {
       return b.createdAt.getTime() - a.createdAt.getTime();
     }
-    return b.updatedAt.getTime() - a.updatedAt.getTime();
+    const aPub = (a.publishedAt ?? a.createdAt).getTime();
+    const bPub = (b.publishedAt ?? b.createdAt).getTime();
+    return bPub - aPub;
   });
 
   return merged.slice(0, limit);

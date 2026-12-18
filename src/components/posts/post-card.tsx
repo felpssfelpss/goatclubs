@@ -122,7 +122,7 @@ export function PostCard({ post, viewMode = "cards" }: PostCardProps) {
                 </div>
                 <span className="tabular-nums">
                   {post.authorName ? `${post.authorName} · ` : ""}
-                  Atualizado em {formatDatePtBr(post.updatedAt)}
+                  Publicado em {formatDatePtBr(post.publishedAt ?? post.createdAt)}
                 </span>
               </div>
             </div>
@@ -201,7 +201,7 @@ export function PostCard({ post, viewMode = "cards" }: PostCardProps) {
 
           <div className="flex items-center justify-between border-t border-[var(--border-default)] pt-2.5 text-[11px] text-[var(--text-secondary)] tabular-nums">
             <span>{post.authorName || "Administrador"}</span>
-            <span>{formatDatePtBr(post.updatedAt)}</span>
+            <span>{formatDatePtBr(post.publishedAt ?? post.createdAt)}</span>
           </div>
         </CardContent>
       </Card>

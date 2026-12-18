@@ -1,4 +1,4 @@
-import { and, asc, desc, eq, inArray } from "drizzle-orm";
+import { and, asc, desc, eq, inArray, sql } from "drizzle-orm";
 import { db } from "@/db";
 import {
   builds,
@@ -51,7 +51,7 @@ export async function listTactics(options: {
     .orderBy(
       desc(tactics.isStartingLineup),
       desc(posts.isPinned),
-      desc(posts.updatedAt),
+      sql`COALESCE(${posts.publishedAt}, ${posts.createdAt}) DESC`,
     )
     .limit(100);
 

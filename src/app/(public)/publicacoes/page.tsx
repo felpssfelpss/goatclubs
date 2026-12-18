@@ -22,9 +22,11 @@ export default async function PublicacoesPage({
   const params = await searchParams;
   const viewMode = params.view === "list" ? "list" : "cards";
   const order =
-    params.ordem === "created" || params.ordem === "title"
+    params.ordem === "updated" ||
+    params.ordem === "created" ||
+    params.ordem === "title"
       ? params.ordem
-      : "updated";
+      : "published";
 
   const [posts, taxonomy] = await Promise.all([
     listPublicPosts({
@@ -53,8 +55,8 @@ export default async function PublicacoesPage({
           <div className="inline-flex rounded-lg border border-[var(--border-default)] bg-[var(--bg-secondary)] p-1 text-xs">
             {(
               [
+                ["published", "Publicação"],
                 ["updated", "Atualização"],
-                ["created", "Criação"],
                 ["title", "Título"],
               ] as const
             ).map(([val, label]) => (
